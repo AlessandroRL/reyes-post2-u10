@@ -1,20 +1,16 @@
 # Productos Service
 
-![CI con SonarQube](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)
+Servicio Spring Boot para demostrar análisis de calidad con SonarQube, cobertura con JaCoCo y ejecución local con Maven.
 
-Servicio Spring Boot para el laboratorio de SonarQube y GitHub Actions.
+## Descripción
 
-## Estructura esperada
-
-- `README.md`
-- `src/` con el código fuente
-- `evidencias/sonarqube/` con capturas PNG del dashboard de SonarQube
+La aplicación expone una API REST para gestión de productos. Incluye pruebas unitarias e integración, cobertura de código y un flujo de análisis para SonarQube local.
 
 ## Requisitos
 
 - Java 21
-- Maven 3.9+
-- Docker para SonarQube local
+- Maven 3.9 o superior
+- Docker para ejecutar SonarQube local
 - Git
 
 ## Estructura del proyecto
@@ -30,143 +26,88 @@ productos-service/
 └─ README.md
 ```
 
-## Ejecutar localmente
+## Ejecución local
+
+Instalar dependencias, validar pruebas y ejecutar la aplicación:
 
 ```bash
-mvn clean test
+mvn clean verify
 mvn spring-boot:run
 ```
 
-La API queda disponible en `http://localhost:8080/api/productos`.
+La API queda disponible en:
 
-## Paso a paso del taller
-
-### 1. Crear el Quality Gate personalizado
-
-En SonarQube, entra a `http://localhost:9000` con tu cuenta y sigue esta ruta:
-
-1. `Quality Gates`
-2. `Create`
-3. Nombre: `Estándar Universidad`
-4. Agrega estas condiciones:
-   - `Bugs is greater than 0`
-   - `Coverage is less than 60%`
-   - `Code Smells is greater than 5`
-   - `Duplicated Lines (%) is greater than 5%`
-
-Después asigna ese Quality Gate al proyecto:
-
-1. Abre el proyecto `Productos Service`
-2. Ve a `Project Settings`
-3. Entra a `Quality Gate`
-4. Selecciona `Estándar Universidad`
-
-### 2. Primer análisis
-
-Ejecuta:
-
-```bash
-mvn clean verify sonar:sonar -Dsonar.host.url=http://localhost:9000 -Dsonar.token=TU_TOKEN
+```text
+http://localhost:8080/api/productos
 ```
 
-Guarda la captura del dashboard inicial como:
+## Análisis con SonarQube local
 
-- `evidencias/sonarqube/dashboard-inicial.png`
+El servidor SonarQube se asume disponible en:
 
-### 3. Corregir el bug de `orElse(null)`
-
-La corrección aplicada en este proyecto es que `buscar()` lanza `NoSuchElementException` cuando el producto no existe.
-
-### 4. Corregir al menos 3 code smells
-
-Este proyecto ya incorpora las correcciones pedidas:
-
-- Inyección por constructor
-- Uso de `isBlank()`
-- Extracción de `validarDatos()` para reducir complejidad ciclomática
-
-### 5. Re-ejecutar el análisis
-
-Vuelve a correr:
-
-```bash
-mvn clean verify sonar:sonar -Dsonar.host.url=http://localhost:9000 -Dsonar.token=TU_TOKEN
+```text
+http://localhost:9000
 ```
 
-Guarda la segunda captura como:
+Ejecutar el análisis con un token válido:
 
-- `evidencias/sonarqube/dashboard-final.png`
+```powershell
+cmd /c "cd /d C:\Users\ACER\reyes-post2-u10 && mvn clean verify sonar:sonar -Dsonar.login=TU_TOKEN"
+```
 
-### 6. Preparar GitHub Actions
+Si prefieres PowerShell, la forma segura es asignar el token a una variable y usarla en el comando:
 
-Antes de hacer push, crea estos secretos en GitHub:
+```powershell
+$env:SONAR_LOGIN='TU_TOKEN'
+mvn clean verify sonar:sonar -Dsonar.login=$env:SONAR_LOGIN
+```
+
+## Evidencias
+
+La captura disponible del dashboard de SonarQube se encuentra en:
+
+![Dashboard final de SonarQube](evidencias/sonarqube/dashboard-final.png)
+
+La carpeta de evidencias está preparada para almacenar capturas adicionales del análisis:
+
+- `evidencias/sonarqube/`
+
+## Hallazgos encontrados
+
+Durante la revisión y corrección del proyecto se resolvieron estos puntos:
+
+- Manejo del caso inexistente en `buscar()`: ahora se evita devolver `null` y se usa una excepción explícita cuando el producto no existe.
+- Inyección por constructor: se redujo el acoplamiento y se eliminó la inyección por campo.
+- Validación de entradas: se reforzó la validación de cadenas vacías con `isBlank()`.
+- Complejidad del servicio: se extrajo la validación de datos a un método auxiliar para simplificar el flujo.
+
+## Resultado del análisis
+
+El último análisis local terminó correctamente y SonarQube generó el dashboard del proyecto.
+
+## GitHub Actions
+
+El repositorio incluye un workflow de ejemplo para CI. Para usar SonarCloud en GitHub Actions, configurar estos secretos:
 
 - `SONAR_TOKEN`
 - `SONAR_PROJECT_KEY`
 - `SONAR_ORGANIZATION`
 
-Si usas SonarQube local en tu máquina, documenta que el análisis se ejecuta localmente con `http://localhost:9000`. En GitHub Actions se recomienda SonarCloud porque el servidor local no es accesible desde los runners de GitHub.
+## Estructura del código
 
-## Instrucciones detalladas para capturar evidencias PNG
+```text
+src/main/java/com/taller/productos/
+├─ domain/
+├─ repository/
+├─ service/
+└─ web/
+```
 
-Cuando llegues a la parte de las evidencias, sigue estos pasos:
+## Verificación
 
-1. Ejecuta el análisis inicial en SonarQube local.
-2. Abre el dashboard del proyecto `Productos Service`.
-3. Haz una captura completa del dashboard donde se vea el estado del Quality Gate, los bugs, los code smells y la cobertura.
-4. Guarda la imagen en `evidencias/sonarqube/dashboard-inicial.png`.
-5. Aplica las correcciones del código.
-6. Vuelve a ejecutar `mvn clean verify sonar:sonar -Dsonar.host.url=http://localhost:9000 -Dsonar.token=TU_TOKEN`.
-7. Abre otra vez el dashboard y toma una segunda captura completa.
-8. Guarda la imagen en `evidencias/sonarqube/dashboard-final.png`.
-9. Inserta ambas imágenes en esta sección del README.
-
-Comandos sugeridos para preparar la carpeta:
+Comandos principales usados para validar el proyecto:
 
 ```bash
-mkdir -p evidencias/sonarqube
+mvn clean verify
+mvn clean verify sonar:sonar
 ```
-
-Si trabajas en Windows PowerShell:
-
-```powershell
-New-Item -ItemType Directory -Force -Path evidencias\sonarqube
-```
-
-## Comparativa de análisis
-
-| Métrica | Antes | Después |
-| --- | --- | --- |
-| Bugs | Ver captura inicial | Ver captura final |
-| Code Smells | Ver captura inicial | Ver captura final |
-| Coverage | Ver captura inicial | Ver captura final |
-| Quality Gate | Failed esperado al inicio | Mejorado tras las correcciones |
-
-## Evidencias
-
-### Dashboard inicial
-
-![Dashboard inicial](evidencias/sonarqube/dashboard-inicial.png)
-
-### Dashboard final
-
-![Dashboard final](evidencias/sonarqube/dashboard-final.png)
-
-## Commits mínimos sugeridos
-
-1. `chore: inicializar proyecto Spring Boot y README del laboratorio`
-2. `feat: implementar servicio de productos con correcciones SonarQube`
-3. `ci: agregar GitHub Actions con análisis SonarQube`
-
-## Subida al repositorio
-
-```bash
-git init
-git add .
-git commit -m "chore: inicializar proyecto Spring Boot y README del laboratorio"
-git remote add origin TU_REMOTE
-git branch -M main
-git push -u origin main
-```
-
-Si quieres conservar el progreso en 3 commits separados, usa los mensajes del apartado anterior y sube al final con `git push`.
