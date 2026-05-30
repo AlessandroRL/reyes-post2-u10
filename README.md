@@ -90,7 +90,6 @@ El último análisis local terminó correctamente y SonarQube generó el dashboa
 El repositorio incluye un workflow de ejemplo para CI. Para usar SonarCloud en GitHub Actions, configurar estos secretos:
 
 - `SONAR_TOKEN`
-- `SONAR_PROJECT_KEY`
 - `SONAR_ORGANIZATION`
 
 ## Estructura del código
