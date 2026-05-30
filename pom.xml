@@ -24,6 +24,7 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <jacoco.version>0.8.12</jacoco.version>
         <sonar.host.url>http://localhost:9000</sonar.host.url>
+        <sonar.projectKey>productos-service</sonar.projectKey>
     </properties>
 
     <dependencies>
